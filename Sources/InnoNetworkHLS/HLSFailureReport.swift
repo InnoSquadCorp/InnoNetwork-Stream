@@ -87,7 +87,12 @@ public struct HLSFailureReport: Error, Codable, Equatable, Sendable {
             case .transferFailed(let underlying):
                 if let coreCategory = HLSDownloadError.nonTransientCoreFailureCategory(underlying) {
                     category = coreCategory
-                    recovery = coreCategory == .configuration ? .reconfigure : HLSRecoveryAction.none
+                    switch coreCategory {
+                    case .configuration: recovery = .reconfigure
+                    // The category's own advice applies: provide fresh authorization.
+                    case .authorization: recovery = nil
+                    default: recovery = HLSRecoveryAction.none
+                    }
                 } else {
                     category =
                         underlying.domain == NSURLErrorDomain && underlying.code == NSURLErrorCancelled

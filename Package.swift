@@ -25,7 +25,7 @@ if let localInnoNetworkPath = ProcessInfo.processInfo.environment[
 } else {
     innoNetworkDependency = .package(
         url: "https://github.com/InnoSquadCorp/InnoNetwork.git",
-        exact: "6.1.1"
+        exact: "7.0.0"
     )
 }
 

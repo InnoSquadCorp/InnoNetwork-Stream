@@ -162,12 +162,19 @@ package struct HLSHTTPClient: Sendable {
 
     package static func isBodyLimitExceeded(_ error: Error) -> Bool {
         if let networkError = error as? NetworkError {
-            if case .underlying(let underlyingError, _) = networkError {
+            switch networkError {
+            case .policyRejected(.responseBodyLimitExceeded):
+                // InnoNetwork 7.0 reports its bounded-transfer limit as a
+                // typed policy rejection.
+                return true
+            case .underlying(let underlyingError, _):
+                // A wrapped error can still carry the core limit code.
                 return underlyingError.domain == NetworkError.errorDomain
                     && underlyingError.code
                         == NetworkErrorCode.responseBodyLimitExceeded.rawValue
+            default:
+                return false
             }
-            return false
         }
         let cocoaError = error as NSError
         return cocoaError.domain == NetworkError.errorDomain

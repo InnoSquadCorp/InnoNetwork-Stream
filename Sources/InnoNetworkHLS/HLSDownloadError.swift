@@ -503,10 +503,16 @@ extension HLSDownloadError {
         )
     }
 
+    /// Server failures that another attempt of the same request reproduces.
+    /// InnoNetwork 7.0's retry policy never replays them, so the hint and the
+    /// recovery text must not promise a retry either.
+    private static let permanentServerFailureStatuses: Set<Int> = [501, 505, 506, 508, 510, 511]
+
     private static func isRetriableStatus(_ statusCode: Int) -> Bool {
         statusCode == 408
             || statusCode == 429
-            || (500...599).contains(statusCode)
+            || ((500...599).contains(statusCode)
+                && !permanentServerFailureStatuses.contains(statusCode))
     }
 
     /// Known URL failures only. Unknown domains retain the legacy hint without
@@ -522,6 +528,9 @@ extension HLSDownloadError {
         case .cancelled: return .cancelled
         case .trustEvaluationFailed: return .security
         case .configurationInvalidBaseURL, .configurationInvalidRequest: return .configuration
+        // InnoNetwork 7.0 reports a failed credential or session refresh as a
+        // typed authentication failure that the same request reproduces.
+        case .authenticationRefreshFailed, .requestCredentialFailed: return .authorization
         default: return nil
         }
     }
