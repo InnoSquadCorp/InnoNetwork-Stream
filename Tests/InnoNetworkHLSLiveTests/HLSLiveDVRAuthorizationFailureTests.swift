@@ -183,10 +183,7 @@ extension HLSLivePlaylistClientTests {
     ) async throws {
         let fixture = try DVRAuthorizationFixture()
         defer { fixture.cleanup() }
-        fixture.registerSource(
-            dateRange:
-                #"ID="schedule",CLASS="com.apple.hls.daterange-schedule",START-DATE="2026-09-01T00:00:00.000Z",DURATION=4,X-URI="https://ads.example/schedule.json""#
-        )
+        fixture.registerSource(dateRange: DVRAuthorizationFixture.schedule)
         fixture.registerMedia(10)
         let recorder = fixture.recorder(
             interstitials: HLSLiveDVRInterstitialPack(policy: .package, failurePolicy: failurePolicy),
@@ -196,6 +193,146 @@ extension HLSLivePlaylistClientTests {
             try await recorder.record(from: fixture.sourceURL, to: fixture.destinationURL)
         }
         #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url) == [fixture.sourceURL])
+    }
+
+    @Test(
+        "a playlist's 401 or 403 response ends a recording as an authorization failure",
+        arguments: [401, 403], [DVRAuthorizationFailurePoint.entryPlaylist, .playlistReload]
+    )
+    func reportsPlaylistAuthorizationStatus(
+        statusCode: Int,
+        at point: DVRAuthorizationFailurePoint
+    ) async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        let refusedURL: URL
+        let expectedRequests: [URL]
+        if point == .playlistReload {
+            fixture.registerPlainSource(sequences: [10], isEnded: false)
+            fixture.registerMedia(10)
+            refusedURL = try fixture.blockingReloadURL(after: 10)
+            expectedRequests = [fixture.sourceURL, fixture.segmentURL(10), refusedURL]
+        } else {
+            refusedURL = fixture.sourceURL
+            expectedRequests = [refusedURL]
+        }
+        fixture.registerStatus(statusCode, for: refusedURL)
+
+        let error = await #expect(throws: HLSLiveDVRError.self) {
+            try await fixture.recorder().record(from: fixture.sourceURL, to: fixture.destinationURL)
+        }
+
+        #expect(error == .authorizationFailed)
+        let report = HLSFailureReport.classify(try #require(error), backend: .liveDVR)
+        #expect(report.category == .authorization)
+        #expect(report.recovery == .provideFreshAuthorization)
+        // The status was served, and the recording asked for nothing else.
+        // A reload runs alongside the segment download, so the order varies.
+        let requests = HLSLiveURLProtocol.capturedRequests().compactMap(\.url)
+        #expect(requests.count == expectedRequests.count)
+        #expect(Set(requests) == Set(expectedRequests))
+        #expect(!FileManager.default.fileExists(atPath: fixture.destinationURL.path))
+    }
+
+    @Test("a playlist status that new credentials cannot change stays a transfer failure")
+    func keepsOtherPlaylistStatusesAsTransferFailures() async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        fixture.registerStatus(404, for: fixture.sourceURL)
+
+        let error = await #expect(throws: HLSLiveDVRError.self) {
+            try await fixture.recorder().record(from: fixture.sourceURL, to: fixture.destinationURL)
+        }
+
+        #expect(error == .transferFailed)
+        #expect(HLSFailureReport.classify(try #require(error), backend: .liveDVR).category == .transport)
+        #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url) == [fixture.sourceURL])
+    }
+
+    @Test("a recording that a playlist 403 ended resumes from its checkpoint")
+    func resumesAfterPlaylistAuthorizationStatus() async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        let recovery = HLSLiveDVRRecoveryPack(policy: .resumable)
+        fixture.registerPlainSource(sequences: [10], isEnded: false)
+        fixture.registerMedia(10)
+        let reloadURL = try fixture.blockingReloadURL(after: 10)
+        fixture.registerStatus(403, for: reloadURL)
+
+        await #expect(throws: HLSLiveDVRError.authorizationFailed) {
+            try await fixture.recorder(recovery: recovery)
+                .record(from: fixture.sourceURL, to: fixture.destinationURL)
+        }
+        #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url).contains(reloadURL))
+        let recoveryRoot = HLSLiveDVRCheckpointStore(destinationURL: fixture.destinationURL).rootURL
+        #expect(FileManager.default.fileExists(atPath: recoveryRoot.path))
+
+        fixture.registerPlainSource(sequences: [10, 11], isEnded: true)
+        fixture.registerMedia(11)
+        let receipt = try await fixture.recorder(recovery: recovery)
+            .resume(from: fixture.sourceURL, to: fixture.destinationURL)
+
+        #expect(receipt.segmentCount == 2)
+        #expect(receipt.lastMediaSequence == 11)
+        let requests = HLSLiveURLProtocol.capturedRequests().compactMap(\.url)
+        #expect(requests.filter { $0 == fixture.segmentURL(10) }.count == 1)
+    }
+
+    @Test(
+        "an interstitial asset playlist's 401 follows the interstitial failure policy",
+        arguments: [HLSLiveDVRInterstitialFailurePolicy.failRecording, .omitEvent]
+    )
+    func reportsInterstitialPlaylistAuthorizationStatus(
+        failurePolicy: HLSLiveDVRInterstitialFailurePolicy
+    ) async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        fixture.registerSource(dateRange: DVRAuthorizationFixture.interstitial("X-ASSET-URI"))
+        fixture.registerMedia(10)
+        fixture.registerStatus(401, for: try #require(URL(string: "https://ads.example/refused")))
+        let recorder = fixture.recorder(
+            interstitials: HLSLiveDVRInterstitialPack(
+                policy: .package,
+                failurePolicy: failurePolicy,
+                transfer: HLSTransferPack(retryPolicy: nil)
+            ))
+
+        switch failurePolicy {
+        case .failRecording:
+            await #expect(throws: HLSLiveDVRError.authorizationFailed) {
+                try await recorder.record(from: fixture.sourceURL, to: fixture.destinationURL)
+            }
+        case .omitEvent:
+            let receipt = try await recorder.record(from: fixture.sourceURL, to: fixture.destinationURL)
+            #expect(receipt.segmentCount == 1)
+            #expect(receipt.interstitialStatistics.omittedEventCount == 1)
+        }
+        #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url?.host).contains("ads.example"))
+    }
+
+    // These two documents are not playlists, and the shared failure report
+    // does not call their status an authorization failure either.
+    @Test(
+        "a 401 on an asset list or a schedule document stays an interstitial packaging failure",
+        arguments: [DVRAuthorizationFixture.interstitial("X-ASSET-LIST"), DVRAuthorizationFixture.schedule]
+    )
+    func keepsExternalDocumentStatusesAsPackagingFailures(dateRange: String) async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        fixture.registerSource(dateRange: dateRange)
+        fixture.registerMedia(10)
+        fixture.registerStatus(401, for: try #require(URL(string: "https://ads.example/refused")))
+        fixture.registerStatus(401, for: try #require(URL(string: "https://ads.example/schedule.json")))
+        let recorder = fixture.recorder(
+            interstitials: HLSLiveDVRInterstitialPack(
+                policy: .package,
+                transfer: HLSTransferPack(retryPolicy: nil)
+            ))
+
+        await #expect(throws: HLSLiveDVRError.interstitialPackagingFailed) {
+            try await recorder.record(from: fixture.sourceURL, to: fixture.destinationURL)
+        }
+        #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url?.host).contains("ads.example"))
     }
 }
 
@@ -226,6 +363,11 @@ private struct DVRAuthorizationFixture {
             + #"\#(sourceAttribute)="https://ads.example/refused""#
     }
 
+    /// A Date Range Schedule declaration whose document is at ``timelineHost``.
+    static let schedule =
+        #"ID="schedule",CLASS="com.apple.hls.daterange-schedule",START-DATE="2026-09-01T00:00:00.000Z",DURATION=4,"#
+        + #"X-URI="https://ads.example/schedule.json""#
+
     let rootURL: URL
     let destinationURL: URL
     let session: URLSession
@@ -248,6 +390,11 @@ private struct DVRAuthorizationFixture {
         session.invalidateAndCancel()
         try? FileManager.default.removeItem(at: rootURL)
         HLSLiveURLProtocol.reset()
+    }
+
+    /// The blocking reload a recording sends once it holds `sequence`.
+    func blockingReloadURL(after sequence: Int) throws -> URL {
+        try #require(URL(string: "\(sourceURL.absoluteString)?_HLS_msn=\(sequence + 1)"))
     }
 
     func segmentURL(_ sequence: Int) -> URL {
@@ -367,6 +514,12 @@ private struct DVRAuthorizationFixture {
             ),
             for: segmentURL(sequence)
         )
+    }
+
+    /// Queues an empty response with `statusCode` for `url`, after anything
+    /// already registered for it.
+    func registerStatus(_ statusCode: Int, for url: URL) {
+        HLSLiveURLProtocol.register(.init(statusCode: statusCode, data: Data(), headers: [:]), for: url)
     }
 
     private func registerPlaylist(_ playlist: String) {

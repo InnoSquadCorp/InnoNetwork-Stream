@@ -658,6 +658,8 @@ public struct HLSLiveDVRRecorder: Sendable {
                     .externalRendition
                 )
             default:
+                // A playlist's status arrives here; `401` and `403` are the
+                // ones new credentials resolve.
                 throw HLSLiveDVRError.transferFailure(for: error)
             }
         } catch {

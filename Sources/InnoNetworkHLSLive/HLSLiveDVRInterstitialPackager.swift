@@ -452,6 +452,11 @@ struct HLSLiveDVRInterstitialPackager: Sendable {
             return .storageFailed
         case .transferFailed:
             return .transferFailure(for: error)
+        case .invalidResponseStatus:
+            // An asset playlist's status. Only `401` and `403` get a case of
+            // their own; the others stay a packaging failure.
+            return HLSHTTPClient.isAuthorizationFailure(error)
+                ? .authorizationFailed : .interstitialPackagingFailed
         case .invalidAES128Key:
             return .invalidEncryptionKey
         case .invalidAES128KeyResponseStatus(let statusCode):

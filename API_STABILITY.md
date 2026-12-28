@@ -16,7 +16,9 @@ together. One public declaration is added, the error case
 exhaustive `switch` over `HLSLiveDVRError` needs the new case. Three behaviors
 follow Core 7.0: which HTTP statuses the default retry policy replays, the
 retry hint for those statuses, and how typed authentication failures are
-classified. See [Migrating to 7.0.0](docs/MIGRATION_7_0.md).
+classified. One more is Stream's own: a Live DVR recording reports a playlist
+answered `401` or `403` as that new case instead of `transferFailed`. See
+[Migrating to 7.0.0](docs/MIGRATION_7_0.md).
 
 ## Proposed 7.0.0 supported surface
 

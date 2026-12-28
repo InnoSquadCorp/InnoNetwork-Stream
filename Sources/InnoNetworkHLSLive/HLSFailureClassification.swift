@@ -37,8 +37,9 @@ extension HLSLiveDVRError {
     ///
     /// A recording exposes no transport detail. It keeps one distinction,
     /// because the caller acts on it differently: InnoNetwork's typed
-    /// authentication failure comes back on every attempt until the
-    /// credentials change, so it must not read as a transfer to resume.
+    /// authentication failure, or a playlist answered `401` or `403`, comes
+    /// back on every attempt until the credentials change, so it must not
+    /// read as a transfer to resume.
     static func transferFailure(for error: any Error) -> HLSLiveDVRError {
         HLSHTTPClient.isAuthorizationFailure(error)
             ? .authorizationFailed : .transferFailed

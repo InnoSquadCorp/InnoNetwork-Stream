@@ -103,11 +103,14 @@ public enum HLSLiveDVRError: Error, Equatable, Sendable {
     /// A media transfer failed without exposing transport details.
     case transferFailed
 
-    /// A request ended with InnoNetwork's typed authentication failure, such
-    /// as a request policy that could not supply credentials.
+    /// A request was refused for its credentials: it ended with InnoNetwork's
+    /// typed authentication failure, such as a request policy that could not
+    /// supply credentials, or a playlist was answered `401` or `403`.
     ///
     /// The same request fails again until the credentials change. The cause
-    /// itself is not exposed.
+    /// itself is not exposed. A media or key response keeps its status in
+    /// ``invalidMediaResponseStatus(_:)`` or
+    /// ``invalidEncryptionKeyResponseStatus(_:)``.
     case authorizationFailed
 
     /// Local staging or atomic commit failed.

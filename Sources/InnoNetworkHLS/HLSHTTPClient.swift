@@ -182,21 +182,19 @@ package struct HLSHTTPClient: Sendable {
                 == NetworkErrorCode.responseBodyLimitExceeded.rawValue
     }
 
-    /// Whether `error` is the core's typed authentication failure: thrown as
-    /// is by a request policy, or already wrapped as an HLS transfer failure.
+    /// Whether `error` is a failure that only new credentials resolve: the
+    /// core's typed authentication failure, thrown as is by a request policy
+    /// or already wrapped as an HLS transfer failure, or an HLS request that
+    /// was answered `401` or `403`.
     ///
     /// A boundary that reports no transport detail uses this to keep the one
-    /// fact its caller must act on. The decision itself stays with
-    /// `HLSDownloadError.nonTransientCoreFailureCategory(_:)`, so this answer
-    /// and `HLSFailureReport` cannot drift apart.
+    /// fact its caller must act on. The decision itself is the category
+    /// `HLSFailureReport` gives the failure, so the two cannot drift apart.
     package static func isAuthorizationFailure(_ error: Error) -> Bool {
-        guard
-            case .transferFailed(let underlying) =
-                HLSDownloadError.wrappingTransferFailure(error)
-        else {
-            return false
-        }
-        return HLSDownloadError.nonTransientCoreFailureCategory(underlying)
-            == .authorization
+        // The backend selects the advice only, never the category.
+        HLSFailureReport.classify(
+            HLSDownloadError.wrappingTransferFailure(error),
+            backend: .playlistInspection
+        ).category == .authorization
     }
 }

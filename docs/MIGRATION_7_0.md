@@ -94,9 +94,25 @@ exhaustive `switch` over `HLSLiveDVRError` handles the new
     It does not cover a Date Range Schedule request: that failure ends the
     recording under either policy, as it did with
     `interstitialPackagingFailed`.
-  - A `401` or `403` response is still reported with its status
-    (`invalidMediaResponseStatus`, `invalidEncryptionKeyResponseStatus`), and
-    a playlist status still ends the recording with `transferFailed`.
+  - A media or key response of `401` or `403` is still reported with its
+    status (`invalidMediaResponseStatus`,
+    `invalidEncryptionKeyResponseStatus`), which was already classified as
+    `authorization`.
+- **A playlist answered `401` or `403` in a Live DVR recording.** This change
+  does not come from Core 7.0. The recording reports it with
+  `HLSLiveDVRError.authorizationFailed` as well, so an expired signed URL reads
+  as an authorization failure and not as a transfer to resume. It applies to
+  the recording's own playlist requests, its entry playlist and its reloads,
+  and to an interstitial asset playlist. Under 6.1.1 the recording ended with
+  `transferFailed` and checkpoint-resume advice, or with
+  `interstitialPackagingFailed` for an interstitial asset playlist. The
+  conditions of the previous item apply: a checkpoint already saved is kept
+  and resumes once the playlist is authorized again, and `omitEvent` still
+  omits the interstitial. Not covered:
+  - Other playlist statuses still end the recording with `transferFailed`.
+  - An interstitial asset list or a Date Range Schedule document answered
+    `401` or `403` still ends as `interstitialPackagingFailed`. They are not
+    playlists, and `HLSFailureReport` does not classify their status either.
 - **Core error codes inside `transferFailed`.** Core 7.0 bridges policy
   rejections and authentication failures with their own `NetworkErrorCode`
   instead of the generic `underlying` code. Code that compares

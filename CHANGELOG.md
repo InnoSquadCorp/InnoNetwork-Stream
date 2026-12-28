@@ -40,6 +40,14 @@ Release candidate: no tag or GitHub Release exists. See the
   already saved is kept as before, and `omitEvent` still omits an interstitial
   whose own request is refused; a schedule request ends the recording under
   either policy, as before.
+- Report a playlist answered `401` or `403` during a Live DVR recording as
+  `HLSLiveDVRError.authorizationFailed` as well, for the recording's entry
+  playlist, its reloads and an interstitial asset playlist. The recording
+  reported `transferFailed` with checkpoint-resume advice, or
+  `interstitialPackagingFailed` for the asset playlist. Other playlist
+  statuses stay `transferFailed`, media and key responses keep their status
+  cases, and an asset list or schedule document answered `401` or `403` stays
+  `interstitialPackagingFailed`.
 
 ### Fixed
 

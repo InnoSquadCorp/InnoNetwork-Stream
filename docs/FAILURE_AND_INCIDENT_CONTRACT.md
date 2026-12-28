@@ -18,10 +18,10 @@ policy surfaces (a rejected named credential or a failed session refresh) is an
 authorization failure: it asks for fresh authorization and carries no retry
 hint. These Core classifications are read from
 `HLSDownloadError.transferFailed`, which keeps the Core cause. Live DVR
-recording exposes no cause, so it reports the authentication failure as
-`HLSLiveDVRError.authorizationFailed` with the same classification; its other
-failed transfers stay `transferFailed`, classified as transport with
-checkpoint-resume advice. `PlaylistResolver` rethrows a request policy's error
+recording exposes no cause, so it reports the authentication failure, and a
+playlist answered `401` or `403`, as `HLSLiveDVRError.authorizationFailed` with
+the same classification; its other failed transfers stay `transferFailed`,
+classified as transport with checkpoint-resume advice. `PlaylistResolver` rethrows a request policy's error
 unchanged. Server statuses that the same request reproduces (`501`, `505`,
 `506`, `508`, `510`, `511`) carry no retry hint either, matching the Core retry
 rule.
