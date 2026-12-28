@@ -95,6 +95,36 @@ extension HLSLivePlaylistClientTests {
     }
 
     @Test(
+        "an authorization failure before the first checkpoint leaves nothing to resume",
+        arguments: [DVRAuthorizationFailurePoint.entryPlaylist, .mediaResource]
+    )
+    func leavesNothingToResumeBeforeTheFirstCheckpoint(at point: DVRAuthorizationFailurePoint) async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        fixture.registerSource(for: point)
+        let recovery = HLSLiveDVRRecoveryPack(policy: .resumable)
+        let refused = fixture.recorder(
+            recovery: recovery,
+            requestPolicy: HLSRequestPolicy { request, context in
+                guard context.purpose == point.purpose else { return request }
+                throw NetworkError.authentication(.credential(.credentialExpired))
+            })
+
+        await #expect(throws: HLSLiveDVRError.authorizationFailed) {
+            try await refused.record(from: fixture.sourceURL, to: fixture.destinationURL)
+        }
+        // No segment was complete, so no checkpoint was saved and the
+        // recording removed its recovery directory, as after any failure.
+        let recoveryRoot = HLSLiveDVRCheckpointStore(destinationURL: fixture.destinationURL).rootURL
+        #expect(!FileManager.default.fileExists(atPath: recoveryRoot.path))
+
+        await #expect(throws: HLSLiveDVRError.recoveryUnavailable) {
+            try await fixture.recorder(recovery: recovery)
+                .resume(from: fixture.sourceURL, to: fixture.destinationURL)
+        }
+    }
+
+    @Test(
         "an interstitial request's authentication failure ends the recording as an authorization failure",
         arguments: ["X-ASSET-URI", "X-ASSET-LIST"]
     )
@@ -116,11 +146,14 @@ extension HLSLivePlaylistClientTests {
         #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url) == [fixture.sourceURL])
     }
 
-    @Test("the omission policy still omits an interstitial whose request could not be authorized")
-    func omitsUnauthorizedInterstitial() async throws {
+    @Test(
+        "the omission policy still omits an interstitial whose request could not be authorized",
+        arguments: ["X-ASSET-URI", "X-ASSET-LIST"]
+    )
+    func omitsUnauthorizedInterstitial(sourceAttribute: String) async throws {
         let fixture = try DVRAuthorizationFixture()
         defer { fixture.cleanup() }
-        fixture.registerSource(dateRange: DVRAuthorizationFixture.interstitial("X-ASSET-URI"))
+        fixture.registerSource(dateRange: DVRAuthorizationFixture.interstitial(sourceAttribute))
         fixture.registerMedia(10)
 
         // The event was already omitted while this failure was reported as a
@@ -139,8 +172,15 @@ extension HLSLivePlaylistClientTests {
         #expect(receipt.interstitialStatistics.omittedEventCount == 1)
     }
 
-    @Test("a Date Range Schedule request's authentication failure ends the recording as an authorization failure")
-    func reportsScheduleAuthenticationFailure() async throws {
+    // The schedule is resolved before any event exists to omit, so the
+    // omission policy does not cover it.
+    @Test(
+        "a Date Range Schedule request's authentication failure ends the recording under either failure policy",
+        arguments: [HLSLiveDVRInterstitialFailurePolicy.failRecording, .omitEvent]
+    )
+    func reportsScheduleAuthenticationFailure(
+        failurePolicy: HLSLiveDVRInterstitialFailurePolicy
+    ) async throws {
         let fixture = try DVRAuthorizationFixture()
         defer { fixture.cleanup() }
         fixture.registerSource(
@@ -149,7 +189,7 @@ extension HLSLivePlaylistClientTests {
         )
         fixture.registerMedia(10)
         let recorder = fixture.recorder(
-            interstitials: HLSLiveDVRInterstitialPack(policy: .package),
+            interstitials: HLSLiveDVRInterstitialPack(policy: .package, failurePolicy: failurePolicy),
             requestPolicy: .refusingTimelineHost)
 
         await #expect(throws: HLSLiveDVRError.authorizationFailed) {

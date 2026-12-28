@@ -36,8 +36,10 @@ Release candidate: no tag or GitHub Release exists. See the
   `provideFreshAuthorization`. It covers playlist, AES-128 key, media,
   interstitial asset and Date Range Schedule requests. The recording reported
   `transferFailed` with checkpoint-resume advice, or
-  `interstitialPackagingFailed` for an asset list or a schedule. The
-  checkpoint is kept as before, and `omitEvent` still omits the interstitial.
+  `interstitialPackagingFailed` for an asset list or a schedule. A checkpoint
+  already saved is kept as before, and `omitEvent` still omits an interstitial
+  whose own request is refused; a schedule request ends the recording under
+  either policy, as before.
 
 ### Fixed
 

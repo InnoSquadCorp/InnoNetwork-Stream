@@ -80,13 +80,23 @@ exhaustive `switch` over `HLSLiveDVRError` handles the new
   recording ended with `transferFailed` and checkpoint-resume advice, or with
   `interstitialPackagingFailed` when an interstitial asset list or a schedule
   was refused. Code that matched those cases to detect this failure matches
-  the new case instead. What happens around the error is unchanged: a
-  resumable recording keeps its checkpoint, so `resume(from:to:)` continues it
-  once the request policy authorizes again, and the `omitEvent` interstitial
-  policy still omits the event instead of ending the recording. A `401` or
-  `403` response is still reported with its status
-  (`invalidMediaResponseStatus`, `invalidEncryptionKeyResponseStatus`), and a
-  playlist status still ends the recording with `transferFailed`.
+  the new case instead. What happens around the error is unchanged:
+  - A resumable recording keeps a checkpoint it has already saved, so
+    `resume(from:to:)` continues it once the request policy authorizes again,
+    under the usual resume conditions (`liveWindowAdvanced` if the live window
+    has moved past the last recorded segment). A recording refused before its
+    first checkpoint, such as on its first playlist request or its first
+    segment, has nothing to resume: `resume(from:to:)` throws
+    `recoveryUnavailable`, so start a new recording once the policy authorizes
+    again.
+  - The `omitEvent` interstitial policy still omits an interstitial whose own
+    asset or asset-list request is refused, instead of ending the recording.
+    It does not cover a Date Range Schedule request: that failure ends the
+    recording under either policy, as it did with
+    `interstitialPackagingFailed`.
+  - A `401` or `403` response is still reported with its status
+    (`invalidMediaResponseStatus`, `invalidEncryptionKeyResponseStatus`), and
+    a playlist status still ends the recording with `transferFailed`.
 - **Core error codes inside `transferFailed`.** Core 7.0 bridges policy
   rejections and authentication failures with their own `NetworkErrorCode`
   instead of the generic `underlying` code. Code that compares

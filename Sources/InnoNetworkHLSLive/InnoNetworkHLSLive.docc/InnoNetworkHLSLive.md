@@ -480,8 +480,12 @@ typed authentication failure, such as a request policy that could not supply
 credentials: the recording ends with
 ``HLSLiveDVRError/authorizationFailed`` instead of
 ``HLSLiveDVRError/transferFailed``, because the same request fails again until
-the credentials change. A resumable recording keeps its checkpoint, so it can
-be resumed once the policy authorizes requests again.
+the credentials change. A resumable recording keeps a checkpoint it has
+already saved, so it can be resumed under the conditions above once the policy
+authorizes requests again. A recording refused before its first checkpoint,
+such as on its first playlist request, has nothing to resume: a resume reports
+``HLSLiveDVRError/recoveryUnavailable``, and a new recording is the way
+forward.
 
 ## Topics
 
