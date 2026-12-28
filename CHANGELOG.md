@@ -1,5 +1,37 @@
 # Changelog
 
+## [7.0.0] - Unreleased
+
+Release candidate: no tag or GitHub Release exists. See the
+[candidate record](docs/releases/7.0.0.md) and
+[Migrating to 7.0.0](docs/MIGRATION_7_0.md).
+
+### Breaking
+
+- Require InnoNetwork `7.0.0` exactly, tag commit
+  `3b7418fdde13320318568f55f39c7c09133722ff`. 6.1.1 required Core `6.1.1`
+  exactly, so applications upgrade both packages together and follow Core's
+  7.0 migration for code that calls Core directly. No public Stream
+  declaration changes.
+
+### Changed
+
+- Follow Core 7.0's retry rule: with the default retry policy, a `501`, `505`,
+  `506`, `508`, `510` or `511` response to a media-resource or AES-128 key
+  request ends the transfer after one request.
+  `HLSDownloadError.isRetriableHint` is `false` for them and the recovery
+  suggestion no longer proposes a retry.
+- Classify a typed Core authentication failure that a request policy throws as
+  `authorization` with `provideFreshAuthorization` and no retry hint. It was
+  reported as an unclassified transport failure with retry advice.
+
+### Fixed
+
+- Recognize Core 7.0's typed body-limit rejection. Without it, a limit refusal
+  that Core reports surfaced as `transferFailed` instead of its own Stream
+  error once Core 7.0 was resolved; the byte-range and live DVR limit tests
+  failed.
+
 ## [6.1.1] - 2026-10-09
 
 - Add the library-owned `innonetwork-stream` AI skill for planned stable 6.1.x,

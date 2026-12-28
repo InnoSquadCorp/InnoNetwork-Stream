@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1)
+`7.0.0` es una versión candidata aún no publicada. La declaración de abajo es su forma prevista tras la publicación: la etiqueta [7.0.0](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/7.0.0) todavía no existe. La última versión publicada es [6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1), que requiere exactamente InnoNetwork 6.1.1.
 
 <!-- section:1 -->
 ## Alcance
@@ -14,7 +14,7 @@ Las siete guías rápidas cubren la misma versión estable, instalación, ejempl
 <!-- section:2 -->
 ## Requisitos
 
-Swift 6.2 o posterior, modo de lenguaje Swift 6. Solo Apple: iOS 16+, macOS 14+, tvOS 16+, watchOS 9+, visionOS 1+. Core está fijado exactamente a InnoNetwork 6.1.1.
+Swift 6.2 o posterior, modo de lenguaje Swift 6. Solo Apple: iOS 16+, macOS 14+, tvOS 16+, watchOS 9+, visionOS 1+. Core está fijado exactamente a InnoNetwork 7.0.0.
 
 El audio decodificado requiere además Swift 6.4/Xcode 27 y APIs compatibles de OS 27; comprueba la disponibilidad de cada símbolo. La superficie Swift 6.2 es distinta. Las seis macros usan fábricas validated que pueden lanzar errores. configuration() no inicia tráfico de red.
 
@@ -24,7 +24,7 @@ El audio decodificado requiere además Swift 6.4/Xcode 27 y APIs compatibles de 
 Añade estas dependencias y después los productos al target consumidor.
 
 ```swift
-.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "6.1.1"),
+.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "7.0.0"),
 ```
 
 ```swift
@@ -79,10 +79,12 @@ Ejecuta estas comprobaciones desde este repositorio. Las pruebas estáticas no s
 
 - [Technical guide (English)](docs/GUIDE.md)
 - [Documentation map / historical evidence](docs/README.md)
+- [Migration to 7.0.0 (English)](docs/MIGRATION_7_0.md)
 - [Migration (English)](docs/MACRO_FIRST_MIGRATION.md)
 - [API stability](API_STABILITY.md)
 - [AI development skill](skills/README.md)
-- [Release qualification record](docs/releases/6.1.1.md)
+- [7.0.0 candidate record](docs/releases/7.0.0.md)
+- [6.1.1 release qualification record](docs/releases/6.1.1.md)
 - [Roadmap](docs/ROADMAP.md)
 - [MIT License](LICENSE)
 

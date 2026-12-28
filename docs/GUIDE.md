@@ -2,7 +2,8 @@
 
 [Seven-language quick start](../README.md) · [Documentation map](README.md)
 
-This is the maintained English advanced reference for stable 6.1.1.
+This is the maintained English advanced reference for the 7.0.0 release
+candidate. The latest published release is 6.1.1.
 Dated validation reports describe only the revision and environment they tested.
 
 HLS parsing, VOD download, live DVR, AVFoundation integration, FairPlay
@@ -12,14 +13,17 @@ InnoNetwork-Stream (formerly InnoStream) is the media-streaming companion split
 from InnoNetwork 6. It keeps the existing module and product names so
 application imports do not change.
 
-`6.1.1` is published. Install the stable release using the declaration below.
+`7.0.0` is an unpublished release candidate. The declaration below is its
+intended post-release form; until the tag exists, install the published `6.1.1`,
+which requires InnoNetwork 6.1.1 exactly. Upgrading from 6.1.1 is described in
+[Migrating to 7.0.0](MIGRATION_7_0.md).
 Local official-tool acceptance is documented in [Local HLS evidence](LOCAL_HLS_EVIDENCE.md);
 real-device prerequisites are in [Device acceptance](DEVICE_ACCEPTANCE.md).
 
 ```swift
 .package(
     url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git",
-    .upToNextMajor(from: "6.1.1")
+    .upToNextMajor(from: "7.0.0")
 )
 ```
 
@@ -52,8 +56,8 @@ Alternatively, choose only the individual products the application needs:
 | `InnoNetworkHLSAudio` | Decoded-audio output and pacing |
 
 The root package and aggregate/individual consumer pin published InnoNetwork
-`6.1.1` exactly. `Package.resolved` records tag commit
-`44e4ca28c50c03f817231a077c0f3bdfdbc859c8` and the reviewed transitive versions.
+`7.0.0` exactly. `Package.resolved` records tag commit
+`3b7418fdde13320318568f55f39c7c09133722ff` and the reviewed transitive versions.
 CI and CodeQL use the published graph. The dependency gate checks the exact
 manifest requirement, tag version/revision, active graph and actual checkouts,
 including when SwiftPM reuses cached state.
@@ -85,7 +89,8 @@ unchanged. No old public tag or GitHub redirect is assumed to exist.
 ## AI library skill
 
 The library-owned [InnoNetwork-Stream skill](../skills/README.md) supports the stable
-6.1.x line from the exact published 6.1.1 commit. It includes shared Codex
+6.1.x line from the exact published 6.1.1 commit and does not cover the 7.0.0
+candidate until a 7.0.x baseline is validated. It includes shared Codex
 and Claude Code guidance, public consumer tests and a remote dependency validator.
 The central plugin collects this source as a pinned snapshot; see the
 [validation record](../skills/validation.md) for the tested baseline and limits.
@@ -155,7 +160,7 @@ constructs settings. For dynamic settings or compiler-plugin recovery, use
 `HLSDownloadConfiguration.validated(...)` / `HLSDownloadDefining` as the
 advanced equivalent; the older `advanced(...)` API retains documented clamping.
 
-The compiler plugin shares SwiftSyntax 604.0.x with InnoNetwork 6.1.1. Runtime
+The compiler plugin shares SwiftSyntax 604.0.x with InnoNetwork 7.0.0. Runtime
 targets never import SwiftSyntax. Macro expressions accept positive decimal
 integer literals; resource limits fit every supported platform's signed
 32-bit `Int`, output limits use `Int64`, and concurrency is `1...8`.
@@ -266,6 +271,8 @@ and [failure/incident contracts](FAILURE_AND_INCIDENT_CONTRACT.md).
 - [Historical InnoNetwork 6.0.0 compatibility](INNONETWORK_6_COMPATIBILITY.md)
 - [Release policy](RELEASE_POLICY.md)
 - [Roadmap](ROADMAP.md)
+- [Migrating to 7.0.0](MIGRATION_7_0.md)
+- [7.0.0 candidate record](releases/7.0.0.md)
 - [6.1.1 release qualification record](releases/6.1.1.md)
 
 ## Sponsorship

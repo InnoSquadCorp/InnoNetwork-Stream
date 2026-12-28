@@ -1,4 +1,8 @@
-# Local Apple HLS evidence (6.1.1 candidate)
+# Local Apple HLS evidence (7.0.0 candidate)
+
+The committed `ReleaseEvidence/apple-hls` bundle was collected and approved for
+6.1.1. Its manifest is bound to that source, so it does not apply to the 7.0.0
+candidate: collect and approve a new bundle before a 7.0.0 release.
 
 ## What this changes
 
@@ -20,7 +24,7 @@ LL-HLS, encrypted, multi-track, CDN, or real-device scenarios.
 
 ## Local collection
 
-1. Finalize source, Core 6.1.1 lock, test harness, scripts, and candidate documents.
+1. Finalize source, Core 7.0.0 lock, test harness, scripts, and candidate documents.
    Commit them and require a clean tree. Finish intended ready-state document
    edits before collecting final release evidence; those edits are fingerprinted.
 2. On a supported local macOS/Xcode environment, install officially obtained

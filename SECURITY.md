@@ -29,9 +29,11 @@ Whichever channel you use, please include:
 
 ## Supported Versions
 
-- Until the first `6.1.1` tag is published, reports against `main` are assessed as
-  prerelease findings.
-- The latest `6.x` minor is the actively supported line.
+- `6.1.1` is the latest published release, and the latest published `6.x` minor
+  is the actively supported line until `7.0.0` is published.
+- `7.0.0` is an unpublished candidate: reports against `main` are assessed as
+  prerelease findings. After its publication,
+  the latest `7.x` minor is the actively supported line.
 - HLS code previously published by InnoNetwork follows InnoNetwork's support
   policy until applications migrate to InnoNetwork-Stream.
 

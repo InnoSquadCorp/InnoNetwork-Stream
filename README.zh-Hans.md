@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1)
+`7.0.0` 是尚未发布的候选版本。下面的声明是发布后的预期写法：[7.0.0](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/7.0.0) 标签目前还不存在。最新的已发布版本是 [6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1)，它精确要求 InnoNetwork 6.1.1。
 
 <!-- section:1 -->
 ## 范围
@@ -14,7 +14,7 @@
 <!-- section:2 -->
 ## 环境要求
 
-Swift 6.2 及以上，Swift 6 语言模式。仅支持 Apple 平台：iOS 16+、macOS 14+、tvOS 16+、watchOS 9+、visionOS 1+。Core 精确固定为 InnoNetwork 6.1.1。
+Swift 6.2 及以上，Swift 6 语言模式。仅支持 Apple 平台：iOS 16+、macOS 14+、tvOS 16+、watchOS 9+、visionOS 1+。Core 精确固定为 InnoNetwork 7.0.0。
 
 解码音频声明还需要 Swift 6.4/Xcode 27 和受支持的 OS 27 API，请检查每个符号的可用性。Swift 6.2 的接口并不相同。六种工作流宏均使用会抛出错误的 validated 配置工厂；configuration() 不发起网络操作。
 
@@ -24,7 +24,7 @@ Swift 6.2 及以上，Swift 6 语言模式。仅支持 Apple 平台：iOS 16+、
 添加以下包依赖，并将产品添加到使用它们的 target。
 
 ```swift
-.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "6.1.1"),
+.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "7.0.0"),
 ```
 
 ```swift
@@ -79,10 +79,12 @@ func saveMovie(source: URL, destination: URL) async throws -> HLSDownloadReceipt
 
 - [Technical guide (English)](docs/GUIDE.md)
 - [Documentation map / historical evidence](docs/README.md)
+- [Migration to 7.0.0 (English)](docs/MIGRATION_7_0.md)
 - [Migration (English)](docs/MACRO_FIRST_MIGRATION.md)
 - [API stability](API_STABILITY.md)
 - [AI development skill](skills/README.md)
-- [Release qualification record](docs/releases/6.1.1.md)
+- [7.0.0 candidate record](docs/releases/7.0.0.md)
+- [6.1.1 release qualification record](docs/releases/6.1.1.md)
 - [Roadmap](docs/ROADMAP.md)
 - [MIT License](LICENSE)
 

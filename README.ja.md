@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1)
+`7.0.0` はまだ公開されていないリリース候補です。以下の宣言は公開後に使う形であり、[7.0.0](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/7.0.0) タグはまだ存在しません。最新の公開リリースは [6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1) で、InnoNetwork 6.1.1 を厳密に要求します。
 
 <!-- section:1 -->
 ## 対象範囲
@@ -14,7 +14,7 @@ HLS 解析、上限付き VOD・オフライン取得、ライブ・DVR、ネイ
 <!-- section:2 -->
 ## 動作要件
 
-Swift 6.2 以降、Swift 6 言語モード。Apple 専用: iOS 16+、macOS 14+、tvOS 16+、watchOS 9+、visionOS 1+。Core は InnoNetwork 6.1.1 に厳密に固定されます。
+Swift 6.2 以降、Swift 6 言語モード。Apple 専用: iOS 16+、macOS 14+、tvOS 16+、watchOS 9+、visionOS 1+。Core は InnoNetwork 7.0.0 に厳密に固定されます。
 
 デコード音声の宣言には追加で Swift 6.4/Xcode 27 と対応する OS 27 API が必要です。各シンボルの利用可能性を確認してください。Swift 6.2 の公開 API は同一ではありません。6 つのマクロはすべてエラーを送出する validated 設定ファクトリーを利用し、configuration() 自体は通信を開始しません。
 
@@ -24,7 +24,7 @@ Swift 6.2 以降、Swift 6 言語モード。Apple 専用: iOS 16+、macOS 14+�
 以下のパッケージ依存関係を追加し、利用するターゲットに製品を追加してください。
 
 ```swift
-.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "6.1.1"),
+.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "7.0.0"),
 ```
 
 ```swift
@@ -79,10 +79,12 @@ func saveMovie(source: URL, destination: URL) async throws -> HLSDownloadReceipt
 
 - [Technical guide (English)](docs/GUIDE.md)
 - [Documentation map / historical evidence](docs/README.md)
+- [Migration to 7.0.0 (English)](docs/MIGRATION_7_0.md)
 - [Migration (English)](docs/MACRO_FIRST_MIGRATION.md)
 - [API stability](API_STABILITY.md)
 - [AI development skill](skills/README.md)
-- [Release qualification record](docs/releases/6.1.1.md)
+- [7.0.0 candidate record](docs/releases/7.0.0.md)
+- [6.1.1 release qualification record](docs/releases/6.1.1.md)
 - [Roadmap](docs/ROADMAP.md)
 - [MIT License](LICENSE)
 

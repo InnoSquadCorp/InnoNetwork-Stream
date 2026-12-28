@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1)
+`7.0.0`은 아직 공개되지 않은 릴리스 후보입니다. 아래 선언은 공개 이후에 쓰는 형태이며 [7.0.0](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/7.0.0) 태그는 아직 없습니다. 최신 공개 릴리스는 InnoNetwork 6.1.1을 정확히 요구하는 [6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1)입니다.
 
 <!-- section:1 -->
 ## 범위
@@ -14,7 +14,7 @@ HLS 파싱, 상한이 있는 VOD·오프라인 다운로드, 라이브·DVR, 네
 <!-- section:2 -->
 ## 요구 사항
 
-Swift 6.2 이상, Swift 6 언어 모드. Apple 플랫폼 전용: iOS 16+, macOS 14+, tvOS 16+, watchOS 9+, visionOS 1+. Core 의존성은 InnoNetwork 6.1.1로 정확히 고정됩니다.
+Swift 6.2 이상, Swift 6 언어 모드. Apple 플랫폼 전용: iOS 16+, macOS 14+, tvOS 16+, watchOS 9+, visionOS 1+. Core 의존성은 InnoNetwork 7.0.0으로 정확히 고정됩니다.
 
 디코딩 오디오 선언은 추가로 Swift 6.4/Xcode 27 및 지원되는 OS 27 API가 필요합니다. 심볼별 가용성을 확인하세요. Swift 6.2의 공개 표면과 같지 않습니다. 여섯 워크플로 매크로는 모두 오류를 던지는 validated 설정 팩터리를 사용하며 configuration()은 네트워크 작업을 시작하지 않습니다.
 
@@ -24,7 +24,7 @@ Swift 6.2 이상, Swift 6 언어 모드. Apple 플랫폼 전용: iOS 16+, macOS 
 패키지 의존성을 추가한 뒤 사용하는 타깃에 제품을 연결하세요.
 
 ```swift
-.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "6.1.1"),
+.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "7.0.0"),
 ```
 
 ```swift
@@ -79,10 +79,12 @@ func saveMovie(source: URL, destination: URL) async throws -> HLSDownloadReceipt
 
 - [Technical guide (English)](docs/GUIDE.md)
 - [Documentation map / historical evidence](docs/README.md)
+- [Migration to 7.0.0 (English)](docs/MIGRATION_7_0.md)
 - [Migration (English)](docs/MACRO_FIRST_MIGRATION.md)
 - [API stability](API_STABILITY.md)
 - [AI development skill](skills/README.md)
-- [Release qualification record](docs/releases/6.1.1.md)
+- [7.0.0 candidate record](docs/releases/7.0.0.md)
+- [6.1.1 release qualification record](docs/releases/6.1.1.md)
 - [Roadmap](docs/ROADMAP.md)
 - [MIT License](LICENSE)
 

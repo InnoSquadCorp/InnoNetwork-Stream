@@ -1,4 +1,4 @@
-# Application-owned device acceptance for Stream 6.1.1
+# Application-owned device acceptance for Stream 7.0.0
 
 Status: PREPARED, NOT EXECUTED. SDK tests and platform builds are not device,
 entitlement, credential, DRM-provider, locked-storage, or power-loss evidence.

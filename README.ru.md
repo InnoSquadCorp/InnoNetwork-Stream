@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1)
+`7.0.0` — ещё не опубликованный релиз-кандидат. Объявление ниже показывает форму после публикации: тега [7.0.0](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/7.0.0) пока нет. Последний опубликованный релиз — [6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1), он требует строго InnoNetwork 6.1.1.
 
 <!-- section:1 -->
 ## Возможности
@@ -14,7 +14,7 @@
 <!-- section:2 -->
 ## Требования
 
-Swift 6.2+, языковой режим Swift 6. Только Apple: iOS 16+, macOS 14+, tvOS 16+, watchOS 9+, visionOS 1+. Core закреплён строго на InnoNetwork 6.1.1.
+Swift 6.2+, языковой режим Swift 6. Только Apple: iOS 16+, macOS 14+, tvOS 16+, watchOS 9+, visionOS 1+. Core закреплён строго на InnoNetwork 7.0.0.
 
 Декодированное аудио дополнительно требует Swift 6.4/Xcode 27 и поддерживаемых API OS 27; проверяйте доступность символов. Набор API Swift 6.2 отличается. Все шесть макросов используют выбрасывающие ошибки фабрики validated; configuration() не начинает сетевую работу.
 
@@ -24,7 +24,7 @@ Swift 6.2+, языковой режим Swift 6. Только Apple: iOS 16+, ma
 Добавьте зависимости пакетов, затем продукты в использующий их target.
 
 ```swift
-.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "6.1.1"),
+.package(url: "https://github.com/InnoSquadCorp/InnoNetwork-Stream.git", from: "7.0.0"),
 ```
 
 ```swift
@@ -79,10 +79,12 @@ func saveMovie(source: URL, destination: URL) async throws -> HLSDownloadReceipt
 
 - [Technical guide (English)](docs/GUIDE.md)
 - [Documentation map / historical evidence](docs/README.md)
+- [Migration to 7.0.0 (English)](docs/MIGRATION_7_0.md)
 - [Migration (English)](docs/MACRO_FIRST_MIGRATION.md)
 - [API stability](API_STABILITY.md)
 - [AI development skill](skills/README.md)
-- [Release qualification record](docs/releases/6.1.1.md)
+- [7.0.0 candidate record](docs/releases/7.0.0.md)
+- [6.1.1 release qualification record](docs/releases/6.1.1.md)
 - [Roadmap](docs/ROADMAP.md)
 - [MIT License](LICENSE)
 

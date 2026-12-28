@@ -1,6 +1,7 @@
 # Documentation map
 
 Current stable baseline: [InnoNetwork-Stream 6.1.1](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1), with Core exactly 6.1.1.
+Candidate on `main`: 7.0.0 (unpublished), with Core exactly 7.0.0. See the [candidate record](releases/7.0.0.md).
 
 The seven README quick starts have matching scope and identical Swift examples.
 The English technical guide holds detailed contracts, examples and validation commands.
@@ -16,6 +17,7 @@ Translations are maintained guides, not a claim of native-speaker validation.
 - [LOCAL_HLS_EVIDENCE](LOCAL_HLS_EVIDENCE.md)
 - [MACRO_FIRST_MIGRATION](MACRO_FIRST_MIGRATION.md)
 - [MEDIA_CATALOG](MEDIA_CATALOG.md)
+- [MIGRATION_7_0](MIGRATION_7_0.md)
 - [MIGRATION_FROM_INNONETWORK](MIGRATION_FROM_INNONETWORK.md)
 - [PACKAGE_NAMING](PACKAGE_NAMING.md)
 - [RELEASE_POLICY](RELEASE_POLICY.md)
@@ -41,5 +43,6 @@ retroactively pass device/service acceptance or validate a later documentation e
 
 ## Release records
 
+- [7.0.0 candidate record](releases/7.0.0.md) (unpublished)
 - [6.1.1 qualification record](releases/6.1.1.md)
 - [Published tag](https://github.com/InnoSquadCorp/InnoNetwork-Stream/releases/tag/6.1.1)

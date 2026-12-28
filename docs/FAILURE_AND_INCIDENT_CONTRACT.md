@@ -13,7 +13,12 @@ preserves its cancellation/non-transient classification. Invalid URL and
 untrusted-certificate URL errors do not acquire retry, checkpoint or native
 restoration advice just because they are wrapped. Core trust failures require
 security handling without retry advice; invalid core admission/configuration
-requires reconfiguration. Unknown error chains are not recursively unwrapped.
+requires reconfiguration. A typed Core authentication failure that a request
+policy surfaces (a rejected named credential or a failed session refresh) is an
+authorization failure: it asks for fresh authorization and carries no retry
+hint. Server statuses that the same request reproduces (`501`, `505`, `506`,
+`508`, `510`, `511`) carry no retry hint either, matching the Core retry rule.
+Unknown error chains are not recursively unwrapped.
 Checkpoint recovery covers automatic VOD/single-file and offline-package
 resource plans, plus opt-in DVR recovery. It still requires an enabled policy
 and a matching durable checkpoint; the capability is not a guarantee that a
