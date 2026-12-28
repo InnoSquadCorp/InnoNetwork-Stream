@@ -11,15 +11,17 @@ takes effect only after the maintainer approves and publishes the candidate.
 The exact Core requirement moves from InnoNetwork `6.1.1` to `7.0.0`. SwiftPM
 cannot resolve Stream 7.0.0 together with Core 6.x, and Core 7.0 removes and
 changes API that applications may call directly, so both packages are upgraded
-together. No public Stream declaration is added, removed or changed. Three
-behaviors follow Core 7.0: which HTTP statuses the default retry policy
-replays, the retry hint for those statuses, and how typed authentication
-failures are classified. See [Migrating to 7.0.0](docs/MIGRATION_7_0.md).
+together. One public declaration is added, the error case
+`HLSLiveDVRError.authorizationFailed`; none is removed or changed. An
+exhaustive `switch` over `HLSLiveDVRError` needs the new case. Three behaviors
+follow Core 7.0: which HTTP statuses the default retry policy replays, the
+retry hint for those statuses, and how typed authentication failures are
+classified. See [Migrating to 7.0.0](docs/MIGRATION_7_0.md).
 
 ## Proposed 7.0.0 supported surface
 
 The reviewed `Scripts/symbols/*.allowlist` and `public-signatures.tsv` define the
-public declaration baseline: 2,149 name rows and 2,154 semantic signatures.
+public declaration baseline: 2,150 name rows and 2,155 semantic signatures.
 The supported workflows are pure playlist parsing/planning, VOD downloads,
 offline packages, live observation/DVR, AVFoundation playback/background asset
 integration, application-owned FairPlay integration, decoded audio, and the
@@ -32,8 +34,9 @@ The four module/product names, aggregate `InnoNetwork-Stream` product, and Apple
 deployment floors (iOS 16, macOS 14, tvOS 16, watchOS 9, visionOS 1) are the package
 boundary. Core is a separate dependency pinned exactly to `7.0.0` at
 `3b7418fdde13320318568f55f39c7c09133722ff`; updating it requires explicit review.
-The declaration baseline is the one reviewed for 6.1.1; this candidate does not
-change it.
+The declaration baseline is the one reviewed for 6.1.1 (2,149 name rows and
+2,154 signatures) plus `HLSLiveDVRError.authorizationFailed`, which raises the
+`InnoNetworkHLSLive` budget from 334 to 335.
 
 Since 6.1.1 publication, removals, incompatible concurrency/signature changes, raised
 platform floors, and changed operation-ownership semantics require a Stream

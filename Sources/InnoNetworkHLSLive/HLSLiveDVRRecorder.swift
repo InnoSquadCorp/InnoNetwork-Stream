@@ -658,13 +658,14 @@ public struct HLSLiveDVRRecorder: Sendable {
                     .externalRendition
                 )
             default:
-                throw HLSLiveDVRError.transferFailed
+                throw HLSLiveDVRError.transferFailure(for: error)
             }
         } catch {
             await finishSnapshots()
             _ = await preloadCoordinator?.cancelAll()
             await interstitialPackager.cancelPreloads()
-            throw HLSLiveDVRError.transferFailed
+            // A playlist request rethrows its request policy's error as is.
+            throw HLSLiveDVRError.transferFailure(for: error)
         }
 
         await finishSnapshots()

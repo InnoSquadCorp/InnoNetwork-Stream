@@ -11,8 +11,10 @@ Release candidate: no tag or GitHub Release exists. See the
 - Require InnoNetwork `7.0.0` exactly, tag commit
   `3b7418fdde13320318568f55f39c7c09133722ff`. 6.1.1 required Core `6.1.1`
   exactly, so applications upgrade both packages together and follow Core's
-  7.0 migration for code that calls Core directly. No public Stream
-  declaration changes.
+  7.0 migration for code that calls Core directly.
+- Add the error case `HLSLiveDVRError.authorizationFailed`. An exhaustive
+  `switch` over `HLSLiveDVRError` needs it. No other public Stream declaration
+  changes.
 
 ### Changed
 
@@ -26,9 +28,16 @@ Release candidate: no tag or GitHub Release exists. See the
 - Classify a typed Core authentication failure that a request policy throws as
   `authorization` with `provideFreshAuthorization` and no retry hint, where the
   failure is delivered as `HLSDownloadError.transferFailed`. It was reported as
-  an unclassified transport failure with retry advice. Live DVR recording and
-  a direct `PlaylistResolver` call do not deliver that error and are
-  unchanged; see [Migrating to 7.0.0](docs/MIGRATION_7_0.md).
+  an unclassified transport failure with retry advice. A direct
+  `PlaylistResolver` call does not deliver that error and is unchanged; see
+  [Migrating to 7.0.0](docs/MIGRATION_7_0.md).
+- Report the same failure from a Live DVR recording as
+  `HLSLiveDVRError.authorizationFailed`, classified as `authorization` with
+  `provideFreshAuthorization`. It covers playlist, AES-128 key, media,
+  interstitial asset and Date Range Schedule requests. The recording reported
+  `transferFailed` with checkpoint-resume advice, or
+  `interstitialPackagingFailed` for an asset list or a schedule. The
+  checkpoint is kept as before, and `omitEvent` still omits the interstitial.
 
 ### Fixed
 

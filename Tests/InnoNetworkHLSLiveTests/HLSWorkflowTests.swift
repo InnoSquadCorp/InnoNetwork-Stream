@@ -23,6 +23,9 @@ struct HLSWorkflowTests {
         #expect(
             HLSFailureReport.classify(HLSLiveDVRError.invalidMediaResponseStatus(401), backend: .liveDVR).recovery
                 == .provideFreshAuthorization)
+        let authorization = HLSFailureReport.classify(HLSLiveDVRError.authorizationFailed, backend: .liveDVR)
+        #expect(authorization.category == .authorization)
+        #expect(authorization.recovery == .provideFreshAuthorization)
         #expect(
             HLSFailureReport.classify(HLSLiveConfigurationError.invalidReloadTiming, backend: .liveWatch).category
                 == .configuration)

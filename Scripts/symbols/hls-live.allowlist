@@ -15,6 +15,7 @@ InnoNetworkHLSLive	swift.enum	HLSLiveError
 InnoNetworkHLSLive	swift.enum	HLSLiveHealthIssue
 InnoNetworkHLSLive	swift.enum	HLSLiveHealthStatus
 InnoNetworkHLSLive	swift.enum	HLSLiveReloadMode
+InnoNetworkHLSLive	swift.enum.case	HLSLiveDVRError.authorizationFailed
 InnoNetworkHLSLive	swift.enum.case	HLSLiveDVRError.decryptionFailed
 InnoNetworkHLSLive	swift.enum.case	HLSLiveDVRError.destinationAlreadyExists
 InnoNetworkHLSLive	swift.enum.case	HLSLiveDVRError.destinationInUse

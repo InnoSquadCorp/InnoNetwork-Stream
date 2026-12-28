@@ -7,10 +7,11 @@ when the 7.0.0 tag is published.
 ## What changes
 
 Stream 7.0.0 requires InnoNetwork `7.0.0` exactly; 6.1.1 required InnoNetwork
-`6.1.1` exactly. No public Stream declaration is added, removed or changed, and
-the four module imports stay as they are. The release is a major one because
-the two packages can only be upgraded together and Core 7.0 removes API that
-an application may call directly.
+`6.1.1` exactly. One public declaration is added, the error case
+`HLSLiveDVRError.authorizationFailed`; none is removed or changed, and the four
+module imports stay as they are. The release is a major one because the two
+packages can only be upgraded together and Core 7.0 removes API that an
+application may call directly.
 
 ## 1. Upgrade both packages together
 
@@ -36,7 +37,9 @@ requirement that stops below 7.0.0 no longer resolves with Stream:
 Request policies, retry policies, event observers and any other application
 code that uses InnoNetwork types directly follows
 [Core's 7.0 migration guide](https://github.com/InnoSquadCorp/InnoNetwork/blob/7.0.0/docs/Migration-7.0.0.md).
-Code that only calls Stream APIs needs no source change.
+Code that only calls Stream APIs needs one source change at most: an
+exhaustive `switch` over `HLSLiveDVRError` handles the new
+`authorizationFailed` case (see section 3).
 
 ## 3. Behavior that follows Core 7.0
 
@@ -63,14 +66,27 @@ Code that only calls Stream APIs needs no source change.
   retry hint, and `HLSFailureReport` classifies it as `authorization` with
   `provideFreshAuthorization`. Under 6.1.1 the same failure was reported as an
   unclassified transport error with retry advice.
-  This holds only where the failure is delivered as
+  This holds where the failure is delivered as
   `HLSDownloadError.transferFailed`, which keeps the Core cause; the test
-  exercises a media-resource request of a VOD download. Two paths do not
-  deliver that error and behave as in 6.1.1. Live DVR recording reports
-  `HLSLiveDVRError.transferFailed` without the cause, so its report stays
-  `transport` with checkpoint-resume advice. `PlaylistResolver.resolve(from:)`
+  exercises a media-resource request of a VOD download. One path does not
+  deliver that error and behaves as in 6.1.1: `PlaylistResolver.resolve(from:)`
   rethrows the request policy's error unchanged. Do not expect the
-  fresh-authorization advice on those paths.
+  fresh-authorization advice there.
+- **Authentication failures in a Live DVR recording.** A recording exposes no
+  transport cause, so it reports this failure with a case of its own,
+  `HLSLiveDVRError.authorizationFailed`, classified as `authorization` with
+  `provideFreshAuthorization`. It applies to playlist, AES-128 key, media,
+  interstitial asset and Date Range Schedule requests. Under 6.1.1 the
+  recording ended with `transferFailed` and checkpoint-resume advice, or with
+  `interstitialPackagingFailed` when an interstitial asset list or a schedule
+  was refused. Code that matched those cases to detect this failure matches
+  the new case instead. What happens around the error is unchanged: a
+  resumable recording keeps its checkpoint, so `resume(from:to:)` continues it
+  once the request policy authorizes again, and the `omitEvent` interstitial
+  policy still omits the event instead of ending the recording. A `401` or
+  `403` response is still reported with its status
+  (`invalidMediaResponseStatus`, `invalidEncryptionKeyResponseStatus`), and a
+  playlist status still ends the recording with `transferFailed`.
 - **Core error codes inside `transferFailed`.** Core 7.0 bridges policy
   rejections and authentication failures with their own `NetworkErrorCode`
   instead of the generic `underlying` code. Code that compares

@@ -6,11 +6,11 @@ compares them exactly, and enforces the ceilings in `budgets.tsv`.
 
 | Module | Public declarations |
 | --- | ---: |
-| `InnoNetworkHLS` | 797 |
-| `InnoNetworkHLSLive` | 300 |
-| `InnoNetworkHLSAVFoundation` | 705 |
+| `InnoNetworkHLS` | 1,036 |
+| `InnoNetworkHLSLive` | 335 |
+| `InnoNetworkHLSAVFoundation` | 714 |
 | `InnoNetworkHLSAudio` | 65 |
-| **Total** | **1,867** |
+| **Total** | **2,150** |
 
 When a public API change is intentional, update the owning allowlist, budget,
 `API_STABILITY.md`, and `CHANGELOG.md` together. A budget increase is an API

@@ -181,4 +181,22 @@ package struct HLSHTTPClient: Sendable {
             && cocoaError.code
                 == NetworkErrorCode.responseBodyLimitExceeded.rawValue
     }
+
+    /// Whether `error` is the core's typed authentication failure: thrown as
+    /// is by a request policy, or already wrapped as an HLS transfer failure.
+    ///
+    /// A boundary that reports no transport detail uses this to keep the one
+    /// fact its caller must act on. The decision itself stays with
+    /// `HLSDownloadError.nonTransientCoreFailureCategory(_:)`, so this answer
+    /// and `HLSFailureReport` cannot drift apart.
+    package static func isAuthorizationFailure(_ error: Error) -> Bool {
+        guard
+            case .transferFailed(let underlying) =
+                HLSDownloadError.wrappingTransferFailure(error)
+        else {
+            return false
+        }
+        return HLSDownloadError.nonTransientCoreFailureCategory(underlying)
+            == .authorization
+    }
 }

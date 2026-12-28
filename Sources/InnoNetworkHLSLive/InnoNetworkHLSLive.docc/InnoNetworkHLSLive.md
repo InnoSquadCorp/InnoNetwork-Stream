@@ -475,6 +475,14 @@ still identifies the same presentation. If query parameters select different
 content, use a different destination or explicitly discard the old checkpoint
 instead of resuming it.
 
+A recording exposes no transport cause. The one it names is InnoNetwork's
+typed authentication failure, such as a request policy that could not supply
+credentials: the recording ends with
+``HLSLiveDVRError/authorizationFailed`` instead of
+``HLSLiveDVRError/transferFailed``, because the same request fails again until
+the credentials change. A resumable recording keeps its checkpoint, so it can
+be resumed once the policy authorizes requests again.
+
 ## Topics
 
 ### Client

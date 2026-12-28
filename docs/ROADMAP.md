@@ -4,7 +4,8 @@
 
 The latest published Stream release is `6.1.1`. `7.0.0` is the next candidate:
 it moves the exact Core requirement to the published InnoNetwork `7.0.0` tag
-and changes no public Stream declaration. Stream remains independently
+and adds one public error case, `HLSLiveDVRError.authorizationFailed`, without
+removing or changing a declaration. Stream remains independently
 versioned; a Core release does not make a Stream release automatic. Release
 qualification is tied to each exact Stream revision, so results and evidence
 recorded for 6.1.1 do not qualify 7.0.0.

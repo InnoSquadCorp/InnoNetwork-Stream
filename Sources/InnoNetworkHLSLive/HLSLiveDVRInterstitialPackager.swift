@@ -140,6 +140,8 @@ struct HLSLiveDVRInterstitialPackager: Sendable {
                 try handleFailure(
                     id: dateRange.id,
                     sourceIdentity: sourceIdentity,
+                    error: HLSHTTPClient.isAuthorizationFailure(error)
+                        ? .authorizationFailed : nil,
                     state: &state
                 )
             }
@@ -416,7 +418,10 @@ struct HLSLiveDVRInterstitialPackager: Sendable {
             .invalidEncryptionKey,
             .invalidEncryptionKeyResponseStatus,
             .decryptionFailed,
-            .transferFailed:
+            .transferFailed,
+            // Reported as one of the cases above until it had its own, so
+            // the omission policy treats it the same way.
+            .authorizationFailed:
             return true
         default:
             return false
@@ -446,7 +451,7 @@ struct HLSLiveDVRInterstitialPackager: Sendable {
             .invalidDestination:
             return .storageFailed
         case .transferFailed:
-            return .transferFailed
+            return .transferFailure(for: error)
         case .invalidAES128Key:
             return .invalidEncryptionKey
         case .invalidAES128KeyResponseStatus(let statusCode):
