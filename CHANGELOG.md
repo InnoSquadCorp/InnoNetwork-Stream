@@ -16,14 +16,19 @@ Release candidate: no tag or GitHub Release exists. See the
 
 ### Changed
 
-- Follow Core 7.0's retry rule: with the default retry policy, a `501`, `505`,
-  `506`, `508`, `510` or `511` response to a media-resource or AES-128 key
-  request ends the transfer after one request.
-  `HLSDownloadError.isRetriableHint` is `false` for them and the recovery
-  suggestion no longer proposes a retry.
+- Follow Core 7.0's retry rule: with the default retry policy, a media-resource
+  or AES-128 key request that receives `501`, `505`, `506`, `508`, `510` or
+  `511` is not sent again. `HLSDownloadError.isRetriableHint` is `false` for
+  them and the recovery suggestion no longer proposes a retry. Content
+  Steering transfer failover is a separate decision and is unchanged: when it
+  is allowed and another pathway is available, the media resource is still
+  requested from that pathway.
 - Classify a typed Core authentication failure that a request policy throws as
-  `authorization` with `provideFreshAuthorization` and no retry hint. It was
-  reported as an unclassified transport failure with retry advice.
+  `authorization` with `provideFreshAuthorization` and no retry hint, where the
+  failure is delivered as `HLSDownloadError.transferFailed`. It was reported as
+  an unclassified transport failure with retry advice. Live DVR recording and
+  a direct `PlaylistResolver` call do not deliver that error and are
+  unchanged; see [Migrating to 7.0.0](docs/MIGRATION_7_0.md).
 
 ### Fixed
 

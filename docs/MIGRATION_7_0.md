@@ -43,12 +43,17 @@ Code that only calls Stream APIs needs no source change.
 - **Server statuses that are final.** With the default
   `ExponentialBackoffRetryPolicy`, a media-resource or AES-128 key response of
   `501`, `505`, `506`, `508`, `510` or `511` is no longer replayed, because the
-  same request reproduces it. The transfer ends after one request with the
-  matching status error, for example
-  `HLSDownloadError.invalidMediaResponseStatus(501)`. Playlist requests were
-  never replayed by the retry policy.
+  same request reproduces it. Unless Content Steering moves the resource to
+  another pathway, the transfer ends with the matching status error, for
+  example `HLSDownloadError.invalidMediaResponseStatus(501)`. Playlist requests
+  were never replayed by the retry policy.
   `408`, `429` and the other `5xx` statuses are replayed as before. A custom
   `RetryPolicy` keeps deciding for itself.
+- **Content Steering failover is separate.** Transfer failover
+  (`allowsTransferFailover`) is not a replay of the same request and is
+  unchanged. When it is allowed and another pathway is available, a media
+  resource that received any `5xx` status, these six included, is still
+  requested from that pathway.
 - **Retry hint.** `HLSDownloadError.isRetriableHint` is `false` for those six
   statuses and `recoverySuggestion` no longer suggests trying again. A retry
   button driven by the hint stops appearing for them.
@@ -58,6 +63,14 @@ Code that only calls Stream APIs needs no source change.
   retry hint, and `HLSFailureReport` classifies it as `authorization` with
   `provideFreshAuthorization`. Under 6.1.1 the same failure was reported as an
   unclassified transport error with retry advice.
+  This holds only where the failure is delivered as
+  `HLSDownloadError.transferFailed`, which keeps the Core cause; the test
+  exercises a media-resource request of a VOD download. Two paths do not
+  deliver that error and behave as in 6.1.1. Live DVR recording reports
+  `HLSLiveDVRError.transferFailed` without the cause, so its report stays
+  `transport` with checkpoint-resume advice. `PlaylistResolver.resolve(from:)`
+  rethrows the request policy's error unchanged. Do not expect the
+  fresh-authorization advice on those paths.
 - **Core error codes inside `transferFailed`.** Core 7.0 bridges policy
   rejections and authentication failures with their own `NetworkErrorCode`
   instead of the generic `underlying` code. Code that compares
