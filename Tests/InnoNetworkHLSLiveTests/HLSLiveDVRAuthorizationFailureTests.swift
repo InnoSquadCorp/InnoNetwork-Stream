@@ -310,6 +310,84 @@ extension HLSLivePlaylistClientTests {
         #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url?.host).contains("ads.example"))
     }
 
+    // Only `401` and `403` got the new case. Any other status on an asset
+    // playlist was a packaging failure before and still is, so it is not the
+    // `transferFailed` that the recording's own playlist reports.
+    @Test(
+        "an interstitial asset playlist's 404 stays a packaging failure and follows the failure policy",
+        arguments: [HLSLiveDVRInterstitialFailurePolicy.failRecording, .omitEvent]
+    )
+    func keepsOtherInterstitialPlaylistStatusesAsPackagingFailures(
+        failurePolicy: HLSLiveDVRInterstitialFailurePolicy
+    ) async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        fixture.registerSource(dateRange: DVRAuthorizationFixture.interstitial("X-ASSET-URI"))
+        fixture.registerMedia(10)
+        fixture.registerStatus(404, for: try #require(URL(string: "https://ads.example/refused")))
+        let recorder = fixture.recorder(
+            interstitials: HLSLiveDVRInterstitialPack(
+                policy: .package,
+                failurePolicy: failurePolicy,
+                transfer: HLSTransferPack(retryPolicy: nil)
+            ))
+
+        switch failurePolicy {
+        case .failRecording:
+            await #expect(throws: HLSLiveDVRError.interstitialPackagingFailed) {
+                try await recorder.record(from: fixture.sourceURL, to: fixture.destinationURL)
+            }
+        case .omitEvent:
+            let receipt = try await recorder.record(from: fixture.sourceURL, to: fixture.destinationURL)
+            #expect(receipt.segmentCount == 1)
+            #expect(receipt.interstitialStatistics.omittedEventCount == 1)
+        }
+        #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url?.host).contains("ads.example"))
+    }
+
+    @Test("the omission policy omits an interstitial whose asset list is answered 401")
+    func omitsInterstitialWhoseAssetListStatusIsRefused() async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        fixture.registerSource(dateRange: DVRAuthorizationFixture.interstitial("X-ASSET-LIST"))
+        fixture.registerMedia(10)
+        fixture.registerStatus(401, for: try #require(URL(string: "https://ads.example/refused")))
+
+        let receipt = try await fixture.recorder(
+            interstitials: HLSLiveDVRInterstitialPack(
+                policy: .package,
+                failurePolicy: .omitEvent,
+                transfer: HLSTransferPack(retryPolicy: nil)
+            )
+        ).record(from: fixture.sourceURL, to: fixture.destinationURL)
+
+        #expect(receipt.segmentCount == 1)
+        #expect(receipt.interstitialStatistics.retainedEventCount == 0)
+        #expect(receipt.interstitialStatistics.omittedEventCount == 1)
+        #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url?.host).contains("ads.example"))
+    }
+
+    // As with a refused schedule request, no event exists yet to omit.
+    @Test("a schedule document answered 401 ends the recording under the omission policy too")
+    func endsRecordingOnScheduleDocumentStatusUnderOmission() async throws {
+        let fixture = try DVRAuthorizationFixture()
+        defer { fixture.cleanup() }
+        fixture.registerSource(dateRange: DVRAuthorizationFixture.schedule)
+        fixture.registerMedia(10)
+        fixture.registerStatus(401, for: try #require(URL(string: "https://ads.example/schedule.json")))
+        let recorder = fixture.recorder(
+            interstitials: HLSLiveDVRInterstitialPack(
+                policy: .package,
+                failurePolicy: .omitEvent,
+                transfer: HLSTransferPack(retryPolicy: nil)
+            ))
+
+        await #expect(throws: HLSLiveDVRError.interstitialPackagingFailed) {
+            try await recorder.record(from: fixture.sourceURL, to: fixture.destinationURL)
+        }
+        #expect(HLSLiveURLProtocol.capturedRequests().compactMap(\.url?.host).contains("ads.example"))
+    }
+
     // These two documents are not playlists, and the shared failure report
     // does not call their status an authorization failure either.
     @Test(

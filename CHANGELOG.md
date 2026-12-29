@@ -44,10 +44,14 @@ Release candidate: no tag or GitHub Release exists. See the
   `HLSLiveDVRError.authorizationFailed` as well, for the recording's entry
   playlist, its reloads and an interstitial asset playlist. The recording
   reported `transferFailed` with checkpoint-resume advice, or
-  `interstitialPackagingFailed` for the asset playlist. Other playlist
-  statuses stay `transferFailed`, media and key responses keep their status
-  cases, and an asset list or schedule document answered `401` or `403` stays
-  `interstitialPackagingFailed`.
+  `interstitialPackagingFailed` for the asset playlist. Another status stays
+  `transferFailed` on the recording's own playlist and
+  `interstitialPackagingFailed` on an asset playlist, media and key responses
+  keep their status cases, and an asset list or schedule document answered
+  `401` or `403` stays `interstitialPackagingFailed`. The interstitial failure
+  policy applies as before: `omitEvent` omits an interstitial whose asset
+  playlist or asset list fails this way, and a schedule document ends the
+  recording under either policy.
 
 ### Fixed
 

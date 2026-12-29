@@ -107,12 +107,19 @@ exhaustive `switch` over `HLSLiveDVRError` handles the new
   `transferFailed` and checkpoint-resume advice, or with
   `interstitialPackagingFailed` for an interstitial asset playlist. The
   conditions of the previous item apply: a checkpoint already saved is kept
-  and resumes once the playlist is authorized again, and `omitEvent` still
-  omits the interstitial. Not covered:
-  - Other playlist statuses still end the recording with `transferFailed`.
-  - An interstitial asset list or a Date Range Schedule document answered
-    `401` or `403` still ends as `interstitialPackagingFailed`. They are not
-    playlists, and `HLSFailureReport` does not classify their status either.
+  and resumes once the playlist is authorized again, and under `omitEvent` an
+  asset playlist answered `401` or `403` still omits its interstitial instead
+  of ending the recording. Not covered:
+  - Another status on the recording's own playlist, its entry playlist or a
+    reload, still ends the recording with `transferFailed`.
+  - Another status on an interstitial asset playlist is still
+    `interstitialPackagingFailed`, as under 6.1.1: it ends the recording under
+    `failRecording`, and `omitEvent` omits the interstitial.
+  - An interstitial asset list answered `401` or `403` is still
+    `interstitialPackagingFailed`, with the same two outcomes. A Date Range
+    Schedule document answered `401` or `403` ends the recording with
+    `interstitialPackagingFailed` under either policy. Neither document is a
+    playlist, and `HLSFailureReport` does not classify their status either.
 - **Core error codes inside `transferFailed`.** Core 7.0 bridges policy
   rejections and authentication failures with their own `NetworkErrorCode`
   instead of the generic `underlying` code. Code that compares
