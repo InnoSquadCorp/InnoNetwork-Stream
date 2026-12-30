@@ -1,13 +1,13 @@
 {
-  "originHash" : "f060827f8c224626557b76ed1840592dc2f89d2db9dff5a9e647efa02a92a851",
+  "originHash" : "f1145975ab579df1be66fb2ae6cc852039f11ecbfa29f79bed503d88f27c6fa5",
   "pins" : [
     {
       "identity" : "innonetwork",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/InnoSquadCorp/InnoNetwork.git",
       "state" : {
-        "revision" : "44e4ca28c50c03f817231a077c0f3bdfdbc859c8",
-        "version" : "6.1.1"
+        "revision" : "3b7418fdde13320318568f55f39c7c09133722ff",
+        "version" : "7.0.0"
       }
     },
     {
