@@ -162,16 +162,39 @@ package struct HLSHTTPClient: Sendable {
 
     package static func isBodyLimitExceeded(_ error: Error) -> Bool {
         if let networkError = error as? NetworkError {
-            if case .underlying(let underlyingError, _) = networkError {
+            switch networkError {
+            case .policyRejected(.responseBodyLimitExceeded):
+                // InnoNetwork 7.0 reports its bounded-transfer limit as a
+                // typed policy rejection.
+                return true
+            case .underlying(let underlyingError, _):
+                // A wrapped error can still carry the core limit code.
                 return underlyingError.domain == NetworkError.errorDomain
                     && underlyingError.code
                         == NetworkErrorCode.responseBodyLimitExceeded.rawValue
+            default:
+                return false
             }
-            return false
         }
         let cocoaError = error as NSError
         return cocoaError.domain == NetworkError.errorDomain
             && cocoaError.code
                 == NetworkErrorCode.responseBodyLimitExceeded.rawValue
+    }
+
+    /// Whether `error` is a failure that only new credentials resolve: the
+    /// core's typed authentication failure, thrown as is by a request policy
+    /// or already wrapped as an HLS transfer failure, or an HLS request that
+    /// was answered `401` or `403`.
+    ///
+    /// A boundary that reports no transport detail uses this to keep the one
+    /// fact its caller must act on. The decision itself is the category
+    /// `HLSFailureReport` gives the failure, so the two cannot drift apart.
+    package static func isAuthorizationFailure(_ error: Error) -> Bool {
+        // The backend selects the advice only, never the category.
+        HLSFailureReport.classify(
+            HLSDownloadError.wrappingTransferFailure(error),
+            backend: .playlistInspection
+        ).category == .authorization
     }
 }

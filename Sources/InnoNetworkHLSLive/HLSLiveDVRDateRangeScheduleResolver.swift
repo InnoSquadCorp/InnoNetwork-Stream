@@ -150,6 +150,9 @@ struct HLSLiveDVRDateRangeScheduleResolver: Sendable {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
+            if HLSHTTPClient.isAuthorizationFailure(error) {
+                throw HLSLiveDVRError.authorizationFailed
+            }
             throw HLSLiveDVRError.interstitialPackagingFailed
         }
     }

@@ -638,7 +638,8 @@ struct HLSLiveDVRResourceWriter: Sendable {
                     available: available
                 )
             default:
-                throw HLSLiveDVRError.transferFailed
+                // An AES-128 key request keeps its core cause here.
+                throw HLSLiveDVRError.transferFailure(for: error)
             }
         } catch {
             throw HLSLiveDVRError.storageFailed

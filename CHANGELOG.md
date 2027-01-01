@@ -1,5 +1,65 @@
 # Changelog
 
+## [7.0.0] - Unreleased
+
+Release candidate: no tag or GitHub Release exists. See the
+[candidate record](docs/releases/7.0.0.md) and
+[Migrating to 7.0.0](docs/MIGRATION_7_0.md).
+
+### Breaking
+
+- Require InnoNetwork `7.0.0` exactly, tag commit
+  `3b7418fdde13320318568f55f39c7c09133722ff`. 6.1.1 required Core `6.1.1`
+  exactly, so applications upgrade both packages together and follow Core's
+  7.0 migration for code that calls Core directly.
+- Add the error case `HLSLiveDVRError.authorizationFailed`. An exhaustive
+  `switch` over `HLSLiveDVRError` needs it. No other public Stream declaration
+  changes.
+
+### Changed
+
+- Follow Core 7.0's retry rule: with the default retry policy, a media-resource
+  or AES-128 key request that receives `501`, `505`, `506`, `508`, `510` or
+  `511` is not sent again. `HLSDownloadError.isRetriableHint` is `false` for
+  them and the recovery suggestion no longer proposes a retry. Content
+  Steering transfer failover is a separate decision and is unchanged: when it
+  is allowed and another pathway is available, the media resource is still
+  requested from that pathway.
+- Classify a typed Core authentication failure that a request policy throws as
+  `authorization` with `provideFreshAuthorization` and no retry hint, where the
+  failure is delivered as `HLSDownloadError.transferFailed`. It was reported as
+  an unclassified transport failure with retry advice. A direct
+  `PlaylistResolver` call does not deliver that error and is unchanged; see
+  [Migrating to 7.0.0](docs/MIGRATION_7_0.md).
+- Report the same failure from a Live DVR recording as
+  `HLSLiveDVRError.authorizationFailed`, classified as `authorization` with
+  `provideFreshAuthorization`. It covers playlist, AES-128 key, media,
+  interstitial asset and Date Range Schedule requests. The recording reported
+  `transferFailed` with checkpoint-resume advice, or
+  `interstitialPackagingFailed` for an asset list or a schedule. A checkpoint
+  already saved is kept as before, and `omitEvent` still omits an interstitial
+  whose own request is refused; a schedule request ends the recording under
+  either policy, as before.
+- Report a playlist answered `401` or `403` during a Live DVR recording as
+  `HLSLiveDVRError.authorizationFailed` as well, for the recording's entry
+  playlist, its reloads and an interstitial asset playlist. The recording
+  reported `transferFailed` with checkpoint-resume advice, or
+  `interstitialPackagingFailed` for the asset playlist. Another status stays
+  `transferFailed` on the recording's own playlist and
+  `interstitialPackagingFailed` on an asset playlist, media and key responses
+  keep their status cases, and an asset list or schedule document answered
+  `401` or `403` stays `interstitialPackagingFailed`. The interstitial failure
+  policy applies as before: `omitEvent` omits an interstitial whose asset
+  playlist or asset list fails this way, and a schedule document ends the
+  recording under either policy.
+
+### Fixed
+
+- Recognize Core 7.0's typed body-limit rejection. Without it, a limit refusal
+  that Core reports surfaced as `transferFailed` instead of its own Stream
+  error once Core 7.0 was resolved; the byte-range and live DVR limit tests
+  failed.
+
 ## [6.1.1] - 2026-10-09
 
 - Add the library-owned `innonetwork-stream` AI skill for planned stable 6.1.x,

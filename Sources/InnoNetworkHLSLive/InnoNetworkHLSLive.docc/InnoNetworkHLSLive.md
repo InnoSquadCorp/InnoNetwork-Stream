@@ -475,6 +475,23 @@ still identifies the same presentation. If query parameters select different
 content, use a different destination or explicitly discard the old checkpoint
 instead of resuming it.
 
+A recording exposes no transport cause. The one it names is a refusal that
+only new credentials resolve: InnoNetwork's typed authentication failure, such
+as a request policy that could not supply credentials, or a playlist answered
+`401` or `403`, such as an expired signed URL. The recording then ends with
+``HLSLiveDVRError/authorizationFailed`` instead of
+``HLSLiveDVRError/transferFailed``, because the same request fails again until
+the credentials change. The interstitial failure policy still decides what a
+refused interstitial does: with
+``HLSLiveDVRInterstitialFailurePolicy/omitEvent`` a refused asset, asset-list
+or asset-playlist request omits that interstitial and the recording continues.
+A resumable recording keeps a checkpoint it has
+already saved, so it can be resumed under the conditions above once the policy
+authorizes requests again. A recording refused before its first checkpoint,
+such as on its first playlist request, has nothing to resume: a resume reports
+``HLSLiveDVRError/recoveryUnavailable``, and a new recording is the way
+forward.
+
 ## Topics
 
 ### Client

@@ -2,13 +2,15 @@
 
 ## Release Boundary
 
-The first published stable Stream release is `6.1.1`, matching the owner's
-chosen Network release number. Stream remains independently versioned; this
-number does not make future Core upgrades or Stream releases automatic.
-Core is pinned to the published `6.1.1` tag. Release qualification is tied to
-each exact Stream revision, not to earlier Core 6.1.0 CI results.
+The latest published Stream release is `6.1.1`. `7.0.0` is the next candidate:
+it moves the exact Core requirement to the published InnoNetwork `7.0.0` tag
+and adds one public error case, `HLSLiveDVRError.authorizationFailed`, without
+removing or changing a declaration. Stream remains independently
+versioned; a Core release does not make a Stream release automatic. Release
+qualification is tied to each exact Stream revision, so results and evidence
+recorded for 6.1.1 do not qualify 7.0.0.
 
-Optional features below do not block 6.1.1.
+Optional features below do not block 7.0.0.
 The required gates are documented in [Release Policy](RELEASE_POLICY.md),
 including approved local Apple-tool evidence on actual SDK-produced packages.
 
@@ -69,7 +71,7 @@ named adopter or a reproducible media fixture.
   redaction fixtures, dropped-event accounting, and zero-media-payload tests.
 - HLS behavior changes run the Apple conformance fixtures and supported-runtime
   smoke in addition to Swift tests and all-platform builds.
-- Stable promotion requires clean consumer builds against the published 6.1.1
+- Stable promotion requires clean consumer builds against the latest published
   baseline and the proposed follow-up surface.
 
 ### Explicitly outside the next minor

@@ -29,6 +29,56 @@ struct HLSFailureReportTests {
         #expect(HLSFailureReport.classify(invalid, backend: .singleFileDownload).category == .configuration)
     }
 
+    @Test("Core body-limit rejections are recognized in every shape a loader can receive")
+    func coreBodyLimitShapes() {
+        // InnoNetwork 7.0 reports the bounded-transfer limit as a typed policy
+        // rejection; 6.x wrapped the same code in `.underlying`.
+        let typed = NetworkError.policyRejected(
+            .responseBodyLimitExceeded(limitBytes: 4, observedBytes: 5))
+        #expect(HLSHTTPClient.isBodyLimitExceeded(typed))
+        let wrapped = NetworkError.underlying(
+            SendableUnderlyingError(
+                domain: NetworkError.errorDomain,
+                code: NetworkErrorCode.responseBodyLimitExceeded.rawValue,
+                message: "limit"), nil)
+        #expect(HLSHTTPClient.isBodyLimitExceeded(wrapped))
+        let bridged = NSError(
+            domain: NetworkError.errorDomain,
+            code: NetworkErrorCode.responseBodyLimitExceeded.rawValue)
+        #expect(HLSHTTPClient.isBodyLimitExceeded(bridged))
+
+        let others: [NetworkError] = [
+            .policyRejected(.rateLimitQueueFull), .cancelled,
+            .mapTransportError(URLError(.timedOut)),
+        ]
+        for other in others {
+            #expect(!HLSHTTPClient.isBodyLimitExceeded(other))
+        }
+        #expect(!HLSHTTPClient.isBodyLimitExceeded(URLError(.dataLengthExceedsMaximum)))
+    }
+
+    @Test("Core authentication failures ask for fresh authorization instead of a retry")
+    func coreAuthenticationFailures() throws {
+        // A request policy can surface InnoNetwork 7.0's typed authentication
+        // failures; 6.x reported them as an unclassified transport error.
+        let failures: [NetworkError] = [
+            .authentication(.credential(.credentialExpired)),
+            .authentication(
+                .refreshFailed(SendableUnderlyingError(domain: "fixture", code: 1, message: "secret-token"))),
+        ]
+        for failure in failures {
+            let wrapped = HLSDownloadError.wrappingTransferFailure(failure)
+            #expect(!wrapped.isRetriableHint)
+            for backend: HLSOperationBackend in [.singleFileDownload, .offlinePackage, .liveDVR, .liveWatch] {
+                let report = HLSFailureReport.classify(wrapped, backend: backend)
+                #expect(report.category == .authorization)
+                #expect(report.recovery == .provideFreshAuthorization)
+                #expect(report.legacyHLSCode == wrapped.errorCode)
+                #expect(!String(decoding: try JSONEncoder().encode(report), as: UTF8.self).contains("secret-token"))
+            }
+        }
+    }
+
     @Test("Wrapped URL failures preserve safe direct classification across backends")
     func wrappedURLFailures() throws {
         let codes: [URLError.Code] = [

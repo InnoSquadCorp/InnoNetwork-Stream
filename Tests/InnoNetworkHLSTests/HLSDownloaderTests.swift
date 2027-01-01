@@ -2599,6 +2599,134 @@ struct HLSDownloaderTests {
         #expect(finalProgress.percentCompleted == 100)
     }
 
+    @Test(
+        "permanent server statuses are final under the core retry policy",
+        arguments: [501, 505, 511]
+    )
+    func permanentMediaStatusIsNotRetried(statusCode: Int) async throws {
+        let playlistURL = try #require(
+            URL(string: "https://media.example/playlist.m3u8")
+        )
+        let segmentURL = try #require(
+            URL(string: "https://media.example/segment.ts")
+        )
+        let session = makeSession()
+        defer {
+            session.invalidateAndCancel()
+            HLSURLProtocol.reset()
+        }
+        registerMediaPlaylist(
+            at: playlistURL,
+            resourceNames: ["segment.ts"]
+        )
+        HLSURLProtocol.register(
+            .success(
+                statusCode: statusCode,
+                data: Data(),
+                headers: [:]
+            ),
+            for: segmentURL
+        )
+        // A replay would reach this response and complete the download.
+        HLSURLProtocol.register(
+            .success(
+                statusCode: 200,
+                data: Data("replayed".utf8),
+                headers: ["Content-Length": "8"]
+            ),
+            for: segmentURL
+        )
+        let directoryURL = try makeTemporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: directoryURL)
+        }
+        let destinationURL = directoryURL.appendingPathComponent(
+            "permanent-status.ts"
+        )
+
+        let event = await terminalEvent(
+            from: HLSDownloader(
+                session: session,
+                configuration: retryTestConfiguration(maxRetries: 1)
+            ).download(
+                sourceURL: playlistURL,
+                destinationURL: destinationURL
+            )
+        )
+
+        guard case .failed(.invalidMediaResponseStatus(let observed)) = event else {
+            Issue.record("Expected the permanent status to end the download: \(String(describing: event))")
+            return
+        }
+        #expect(observed == statusCode)
+        #expect(
+            HLSURLProtocol.capturedRequests()
+                .filter { $0.url == segmentURL }
+                .count == 1
+        )
+    }
+
+    @Test("a request policy's authentication failure is final and asks for fresh authorization")
+    func requestPolicyAuthenticationFailureIsNotRetried() async throws {
+        let playlistURL = try #require(
+            URL(string: "https://media.example/playlist.m3u8")
+        )
+        let segmentURL = try #require(
+            URL(string: "https://media.example/segment.ts")
+        )
+        let session = makeSession()
+        defer {
+            session.invalidateAndCancel()
+            HLSURLProtocol.reset()
+        }
+        registerMediaPlaylist(
+            at: playlistURL,
+            resourceNames: ["segment.ts"]
+        )
+        let hlsRequestRecorder = HLSRequestEventRecorder()
+        let directoryURL = try makeTemporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: directoryURL)
+        }
+        let destinationURL = directoryURL.appendingPathComponent(
+            "authentication-failure.ts"
+        )
+
+        let event = await terminalEvent(
+            from: HLSDownloader(
+                session: session,
+                configuration: retryTestConfiguration(maxRetries: 2),
+                requestPolicy: HLSRequestPolicy(
+                    eventObservers: [hlsRequestRecorder]
+                ) { request, context in
+                    guard context.purpose == .mediaResource else { return request }
+                    throw NetworkError.authentication(.credential(.credentialExpired))
+                }
+            ).download(
+                sourceURL: playlistURL,
+                destinationURL: destinationURL
+            )
+        )
+
+        guard case .failed(let error) = event, case .transferFailed = error else {
+            Issue.record("Expected the authentication failure to end the download: \(String(describing: event))")
+            return
+        }
+        #expect(!error.isRetriableHint)
+        let report = HLSFailureReport.classify(error, backend: .singleFileDownload)
+        #expect(report.category == .authorization)
+        #expect(report.recovery == .provideFreshAuthorization)
+        // The core retry policy does not replay an authentication failure.
+        let mediaContexts = await hlsRequestRecorder.startedContexts()
+            .filter { $0.purpose == .mediaResource }
+        #expect(mediaContexts.map(\.retryIndex) == [0])
+        #expect(
+            HLSURLProtocol.capturedRequests()
+                .filter { $0.url == segmentURL }
+                .isEmpty
+        )
+    }
+
     @Test("media retry exhaustion surfaces the final typed status error")
     func mediaRetryExhaustionSurfacesStatusError() async throws {
         let playlistURL = try #require(

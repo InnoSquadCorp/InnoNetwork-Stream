@@ -103,6 +103,16 @@ public enum HLSLiveDVRError: Error, Equatable, Sendable {
     /// A media transfer failed without exposing transport details.
     case transferFailed
 
+    /// A request was refused for its credentials: it ended with InnoNetwork's
+    /// typed authentication failure, such as a request policy that could not
+    /// supply credentials, or a playlist was answered `401` or `403`.
+    ///
+    /// The same request fails again until the credentials change. The cause
+    /// itself is not exposed. A media or key response keeps its status in
+    /// ``invalidMediaResponseStatus(_:)`` or
+    /// ``invalidEncryptionKeyResponseStatus(_:)``.
+    case authorizationFailed
+
     /// Local staging or atomic commit failed.
     case storageFailed
 
@@ -170,6 +180,8 @@ extension HLSLiveDVRError: LocalizedError {
             return "The live DVR destination requires \(required) available bytes but reports \(available)."
         case .transferFailed:
             return "A live DVR media transfer failed."
+        case .authorizationFailed:
+            return "A live DVR request could not be authorized."
         case .storageFailed:
             return "The live DVR package could not be written atomically."
         case .interstitialPackagingFailed:
@@ -220,6 +232,8 @@ extension HLSLiveDVRError: LocalizedError {
         case .invalidMediaResponseStatus, .invalidEncryptionKeyResponseStatus,
             .transferFailed:
             return "Check connectivity and source availability, then start a new recording."
+        case .authorizationFailed:
+            return "Provide fresh authorization, then resume from the checkpoint or start a new recording."
         case .invalidEncryptionKey, .decryptionFailed:
             return "Verify the AES-128 key and media authoring, then start a new recording."
         case .diskCapacityUnavailable:

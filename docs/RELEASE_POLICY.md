@@ -2,30 +2,31 @@
 
 ## Version and API boundary
 
-`RELEASE_VERSION` records the release line: `6.1.1`, now published. The
-release-note `ready` marker preserves the pre-publication qualification state.
+`RELEASE_VERSION` records the release line: `7.0.0`, an unpublished candidate.
+The latest published release is `6.1.1`; its release-note `ready` marker
+preserves the pre-publication qualification state.
 A published README links the stable tag; it does not rewrite historical evidence.
 For the next release, update the version and repeat the sequence below. The owner chose this
 number to align with Network; Stream is still independently versioned. It has
-no prior stable 1.0.0 tag. The released 6.x public contract and pre-release breaking
-migrations are in [API Stability](../API_STABILITY.md). Major incompatible changes
+no prior stable 1.0.0 tag. The public contract, the reason 7.0.0 is a major
+release and the 6.1.1 pre-release migrations are in [API Stability](../API_STABILITY.md). Major incompatible changes
 after publication need a Stream major version. Optional roadmap work is not a
 release blocker.
 
 ## Dependency contract
 
-Core is pinned exactly to published `6.1.1`, revision
-`44e4ca28c50c03f817231a077c0f3bdfdbc859c8`. Core source is not modified. The dependency
+Core is pinned exactly to published `7.0.0`, revision
+`3b7418fdde13320318568f55f39c7c09133722ff`. Core source is not modified. The dependency
 gate checks the manifest, root lock, resolved graph, active checkouts and Git
 object availability, with no local override. Both normal public consumers and
 the local evidence exporter must resolve the reviewed dependency graph.
-New-candidate checks cannot inherit the earlier Core 6.1.0 CI result.
+New-candidate checks cannot inherit results recorded against Core 6.1.x.
 
 ## Release states and local evidence
 
 A coherent candidate uses a `draft` marker and an explicitly unpublished status.
-A coherent `ready` document records an actual date and the reviewed 6.x API
-contract; it does not falsely assert that a tag already exists. Ordinary CI
+A coherent `ready` document records an actual date and the reviewed API
+contract of its major line; it does not falsely assert that a tag already exists. Ordinary CI
 accepts either internally consistent state. Independent draft/ready fixtures
 exercise both positive states and rejection controls. Publication requires ready.
 
@@ -53,11 +54,11 @@ The original three fixed-media fixture checks remain distinct development tests.
    and the nonpublishing Release workflow on exact canonical main. These run
    all other validation normally while verifying local Apple evidence.
 6. Only with explicit publication authorization, create an unprefixed annotated
-   `6.1.1` tag on that exact canonical-main commit. The tag workflow checks ready
+   `7.0.0` tag on that exact canonical-main commit. The tag workflow checks ready
    state, reruns validation, rechecks tag/commit identity, and publishes an archive
    and checksums. It retains the reviewed evidence with the release artifacts.
 7. Before application rollout, build a clean external consumer using both
-   published 6.1.1 tags. Path-based fixture consumers are not this post-tag check.
+   published 7.0.0 tags. Path-based fixture consumers are not this post-tag check.
 
 [Device acceptance](DEVICE_ACCEPTANCE.md) covers application-owned background,
 locked-storage, and FairPlay-provider scenarios. Actual device execution needs

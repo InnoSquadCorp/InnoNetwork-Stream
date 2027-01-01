@@ -139,6 +139,16 @@ struct HLSModelsTests {
             !HLSDownloadError.invalidResponseStatus(404)
                 .isRetriableHint
         )
+        // InnoNetwork 7.0 never replays these server failures, so neither the
+        // hint nor the recovery text may promise a retry.
+        for status in [501, 505, 506, 508, 510, 511] {
+            let permanent = HLSDownloadError.invalidMediaResponseStatus(status)
+            #expect(!permanent.isRetriableHint)
+            #expect(permanent.recoverySuggestion != transientStatus.recoverySuggestion)
+        }
+        for status in [408, 429, 500, 502, 504, 507, 520] {
+            #expect(HLSDownloadError.invalidResponseStatus(status).isRetriableHint)
+        }
         #expect(HLSDownloadError.destinationInUse.isRetriableHint)
         #expect(!HLSDownloadError.invalidDestination.isUserVisible)
 

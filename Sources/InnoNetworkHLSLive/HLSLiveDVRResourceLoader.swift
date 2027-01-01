@@ -92,6 +92,11 @@ struct HLSLiveDVRResourceLoader: Sendable {
             if HLSHTTPClient.isBodyLimitExceeded(error) {
                 throw HLSLiveDVRResourceLoadError.bodyLimitExceeded
             }
+            // The typed authentication failure is the one cause a recording
+            // reports; every other one stays an undifferentiated transfer.
+            if HLSHTTPClient.isAuthorizationFailure(error) {
+                throw HLSLiveDVRError.authorizationFailed
+            }
             throw HLSLiveDVRResourceLoadError.transferFailed
         }
         defer {
@@ -201,6 +206,9 @@ struct HLSLiveDVRResourceLoader: Sendable {
             if HLSHTTPClient.isBodyLimitExceeded(error) {
                 throw HLSLiveDVRResourceLoadError
                     .bodyLimitExceeded
+            }
+            if HLSHTTPClient.isAuthorizationFailure(error) {
+                throw HLSLiveDVRError.authorizationFailed
             }
             throw HLSLiveDVRResourceLoadError.transferFailed
         }

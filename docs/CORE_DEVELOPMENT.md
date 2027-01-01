@@ -1,10 +1,10 @@
 # Core dependency contract
 
 The root package and `Tests/PackageIdentity/Package.swift` require published
-InnoNetwork `6.1.1` exactly. The root `Package.resolved` records tag commit
-`44e4ca28c50c03f817231a077c0f3bdfdbc859c8`. Stream's direct SwiftSyntax
+InnoNetwork `7.0.0` exactly. The root `Package.resolved` records tag commit
+`3b7418fdde13320318568f55f39c7c09133722ff`. Stream's direct SwiftSyntax
 requirement is 604.0.x, matching Core's compiler-plugin requirement; runtime
-targets never import SwiftSyntax. Core 6.1.1 also requires Swift Crypto 5.x.
+targets never import SwiftSyntax. Core 7.0.0 also requires Swift Crypto 5.x.
 
 `bash Scripts/check_innonetwork_dependency.sh` verifies the exact manifest
 requirement and approved version/revision, active graph, actual checkout
@@ -26,8 +26,9 @@ conformance evidence, and five SDK builds. Run macro-first aggregate and individ
 consumers in Debug and Release. The full contract requires Xcode 27 / Swift 6.4;
 the separate Xcode 26 / Swift 6.2 lane must also remain green.
 
-Core and Stream 6.1.1 are separately published. A clean consumer must resolve both
-published tags without a local override; qualification of future changes still
+Core 7.0.0 is published; Stream 7.0.0 is not. Until it is, only the 6.1.1 pair
+resolves from published tags. After publication a clean consumer must resolve
+both 7.0.0 tags without a local override; qualification of future changes still
 requires exact-revision checks. Dedicated
 FairPlay service, locked-device restoration and production CDN acceptance still
 require the application owner's environment.
